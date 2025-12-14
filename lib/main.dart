@@ -12,13 +12,13 @@ import 'screens/task_list_screen.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  
+
   // Initialize sqflite for non-mobile platforms
   if (!Platform.isAndroid && !Platform.isIOS) {
     sqfliteFfi.sqfliteFfiInit();
     databaseFactory = sqfliteFfi.databaseFactoryFfi;
   }
-  
+
   // Initialize services
   final apiService = TaskApiService();
   final localDb = TaskLocalDb();
