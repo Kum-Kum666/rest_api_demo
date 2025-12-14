@@ -1,32 +1,45 @@
 import 'package:flutter/material.dart';
-import 'package:latihan_supabase/providers/task_provider.dart';
-import 'package:latihan_supabase/screens/login_screen.dart';
-import 'package:latihan_supabase/screens/task_list_screen.dart';
 import 'package:provider/provider.dart';
+import 'dart:io';
+import 'package:sqflite/sqflite.dart';
+import 'package:sqflite_common_ffi/sqflite_ffi.dart' as sqfliteFfi;
 
 import 'api/task_api.dart';
+import 'local/task_local_db.dart';
+import 'providers/task_provider.dart';
+import 'screens/login_screen.dart';
+import 'screens/task_list_screen.dart';
 
-void main() {
-  // Initialize single API service
+void main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  
+  // Initialize sqflite for non-mobile platforms
+  if (!Platform.isAndroid && !Platform.isIOS) {
+    sqfliteFfi.sqfliteFfiInit();
+    databaseFactory = sqfliteFfi.databaseFactoryFfi;
+  }
+  
+  // Initialize services
   final apiService = TaskApiService();
+  final localDb = TaskLocalDb();
 
   runApp(
     ChangeNotifierProvider(
       create: (context) {
-        final taskProvider = TaskProvider(apiService);
-        taskProvider.checkSession(); // Check saved session
+        final taskProvider = TaskProvider(apiService, localDb);
+        taskProvider.checkSession(); // Check saved session + load offline data
         return taskProvider;
       },
-      child: MainApp(),
+      child: MyApp(),
     ),
   );
 }
 
-class MainApp extends StatelessWidget {
+class MyApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'REST API Demo',
+      title: 'Offline-First Tasks',
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
         primarySwatch: Colors.blue,
